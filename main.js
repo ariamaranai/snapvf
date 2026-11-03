@@ -1,4 +1,5 @@
-(d => {
+{
+  let d = document;
   let { scrollLeft, scrollTop } = d.documentElement;
   let fullscreenElement = d.fullscreenElement;
   let video = fullscreenElement;
@@ -8,6 +9,9 @@
     let target = video ?? d;
     let maxVisibleSize = 0;
     let videos = target.getElementsByTagName("video");
+    let shadowRoot = target.shadowRoot;
+    (shadowRoot = shadowRoot.querySelectorAll("video")).length &&
+    (videos = [...videos, ...shadowRoot]);
     let i = videos.length;
     while (i) {
       let _video = videos[--i];
@@ -19,7 +23,6 @@
         );
       }
     }
-    video ??= fullscreenElement?.shadowRoot?.querySelector("video");
   }
   if (video?.readyState) {
     createImageBitmap(video)
@@ -50,4 +53,4 @@
     });
     video.pause();
   }
-})(document);
+}
