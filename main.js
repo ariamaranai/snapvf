@@ -25,9 +25,15 @@
     createImageBitmap(video)
     .then(r => chrome.runtime.sendMessage([video.currentTime, r]))
     .catch(() => {
-      let port = chrome.runtime.connect();
+      let style = video.style;
+      let controls = video.controls;
+      let position = style.position;
+      let zIndex = style.zIndex;
+      video.controls = 0;
+      style.position = "relative";
+      style.zIndex = 214783647;
       let rect = video.getBoundingClientRect();
-      port.postMessage([
+      chrome.runtime.sendMessage([
         video.currentTime,
         video.videoWidth,
         video.videoHeight,
@@ -36,15 +42,7 @@
         rect.width,
         rect.height,
         devicePixelRatio
-      ]);
-      let controls = video.controls;
-      let style = video.style;
-      let position = style.position;
-      let zIndex = style.zIndex;
-      video.controls = 0;
-      style.position = "relative";
-      style.zIndex = 214783647;
-      port.onDisconnect.addListener(() => (
+      ], () => (
         video.controls = controls,
         style.position = position,
         style.zIndex = zIndex
