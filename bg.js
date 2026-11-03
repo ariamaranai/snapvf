@@ -6,7 +6,14 @@ onunhandledrejection = e => (console.log(e), e.preventDefault());
     files: ["main.js"]
   });
   let onMessage = (msg, { tab }, r) => {
-    if (msg.length === 8) {
+    if (msg.length === 2) {
+      let bmp = msg[1];
+      let cvs = new OffscreenCanvas(bmp.width, bmp.height);
+      cvs.getContext("bitmaprenderer").transferFromImageBitmap(bmp);
+      cvs.convertToBlob().then(e => fr.readAsDataURL(e));
+      let fr = new FileReader;
+      fr.onload = () => downloads.download({ filename, url: fr.result });
+    } else {
       let target = { tabId: tab.id };
       _debugger.attach(target, "1.3");
       let dpr = msg[7];
@@ -25,13 +32,6 @@ onunhandledrejection = e => (console.log(e), e.preventDefault());
         _debugger.detach(target),
         downloads.download({ filename, url: "data:image/png;base64," + e.data })
       ));
-    } else {
-      let bmp = msg[1];
-      let cvs = new OffscreenCanvas(bmp.width, bmp.height);
-      cvs.getContext("bitmaprenderer").transferFromImageBitmap(bmp);
-      cvs.convertToBlob().then(e => fr.readAsDataURL(e));
-      let fr = new FileReader;
-      fr.onload = () => downloads.download({ filename, url: fr.result });
     }
     let $0 = msg[0];
     let $1 = $0 % 60;
