@@ -19,8 +19,7 @@
     "contextMenus",
     "debugger",
     "downloads",
-    "scripting",
-    "storage"
+    "scripting"
   ],
   "host_permissions": [
     "<all_urls>"
