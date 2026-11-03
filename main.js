@@ -1,6 +1,5 @@
 (d => {
-  let frameRects;
-  let { scrollLeft, scrollTop } = d.scrollingElement;
+  let { scrollLeft, scrollTop } = d.documentElement;
   let fullscreenElement = d.fullscreenElement;
   let video = fullscreenElement;
   if (video?.localName !== "video") {
@@ -20,33 +19,37 @@
         );
       }
     }
-    if (self == top) {
-      let iframes = target.getElementsByTagName("iframe");
-      let i = iframes.length;
-      while (i) {
-        let rect = iframes[--i].getBoundingClientRect();
-        let { right, x, bottom, y } = rect;
-        ((right < wndW ? right : wndW) - (x < 0 ? 0 : x) * (bottom < wndH ? bottom : wndH) - (y < 0 ? 0 : y)) > 32767 &&
-        (frameRects ??= []).push((rect.x += scrollLeft, rect.y += scrollTop, rect));
-      }
-    }
     video ??= fullscreenElement?.shadowRoot?.querySelector("video");
   }
   if (video?.readyState) {
     createImageBitmap(video)
     .then(r => chrome.runtime.sendMessage([video.currentTime, r]))
     .catch(() => {
-      let p = chrome.runtime.connect();
-      let controls = video.controls;
-      let style = video.getAttribute("style");
-      video.controls = video.setAttribute("style", style + ";position:relative;z-index:2147483647");
+      let port = chrome.runtime.connect();
       let rect = video.getBoundingClientRect();
-      let m = [video.currentTime, video.videoWidth, video.videoHeight, rect.x, rect.y, rect.width, rect.height, devicePixelRatio];
-      frameRects ? m.push(frameRects) : (m[3] += scrollLeft, m[4] += scrollTop);
-      p.postMessage(m);
-      p.onDisconnect.addListener(() => (video.controls = controls, video.setAttribute("style", style)));
+      port.postMessage([
+        video.currentTime,
+        video.videoWidth,
+        video.videoHeight,
+        rect.x += scrollLeft,
+        rect.y += scrollTop,
+        rect.width,
+        rect.height,
+        devicePixelRatio
+      ]);
+      let controls = video.controls;
+      let style = video.style;
+      let position = style.position;
+      let zIndex = style.zIndex;
+      video.controls = 0;
+      style.position = "relative";
+      style.zIndex = 214783647;
+      port.onDisconnect.addListener(() => (
+        video.controls = controls,
+        style.position = position,
+        style.zIndex = zIndex
+      ));
     });
     video.pause();
-  } else
-    frameRects && chrome.runtime.sendMessage(frameRects);
+  }
 })(document);
