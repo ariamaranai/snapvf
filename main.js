@@ -10,6 +10,7 @@
     let maxVisibleSize = 0;
     let videos = target.getElementsByTagName("video");
     let shadowRoot = target.shadowRoot;
+    shadowRoot &&
     (shadowRoot = shadowRoot.querySelectorAll("video")).length &&
     (videos = [...videos, ...shadowRoot]);
     let i = videos.length;
