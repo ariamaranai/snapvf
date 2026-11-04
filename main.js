@@ -1,6 +1,5 @@
 {
   let d = document;
-  let { scrollLeft, scrollTop } = d.documentElement;
   let fullscreenElement = d.fullscreenElement;
   let video = fullscreenElement;
   if (video?.localName !== "video") {
@@ -41,8 +40,8 @@
         video.currentTime,
         video.videoWidth,
         video.videoHeight,
-        rect.x += scrollLeft,
-        rect.y += scrollTop,
+        rect.x += (d = d.documentElement).scrollLeft,
+        rect.y += d.scrollTop,
         rect.width,
         rect.height,
         devicePixelRatio
