@@ -6,8 +6,8 @@
   if (video?.localName !== "video") {
     let wndW = innerWidth;
     let wndH = innerHeight;
-    let target = video ?? d;
     let maxVisibleSize = 0;
+    let target = video ?? d;
     let videos = target.getElementsByTagName("video");
     let shadowRoot = target.shadowRoot;
     shadowRoot &&
@@ -15,17 +15,17 @@
     (videos = [...videos, ...shadowRoot]);
     let i = videos.length;
     while (i) {
-      let _video = videos[--i];
-      if (_video.readyState) {
-        let { right: $0, x, bottom, y } = _video.getBoundingClientRect();
+      let v = videos[--i];
+      if (v.readyState) {
+        let { right: $0, x, bottom, y } = v.getBoundingClientRect();
         maxVisibleSize < ($0 = (($0 < wndW ? $0 : wndW) - (x < 0 ? 0 : x)) * ((bottom < wndH ? bottom : wndH) - (y < 0 ? 0 : y))) && (
           maxVisibleSize = $0,
-          video = _video
+          video = v
         );
       }
     }
   }
-  if (video?.readyState) {
+  video && video.readyState && (
     createImageBitmap(video)
     .then(r => chrome.runtime.sendMessage([video.currentTime, r]))
     .catch(() => {
@@ -51,7 +51,7 @@
         style.position = position,
         style.zIndex = zIndex
       ));
-    });
-    video.pause();
-  }
+    }),
+    video.pause()
+  );
 }
