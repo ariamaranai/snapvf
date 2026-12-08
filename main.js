@@ -9,9 +9,8 @@
     let target = video ?? d;
     let videos = target.getElementsByTagName("video");
     let shadowRoot = target.shadowRoot;
-    shadowRoot &&
-    (shadowRoot = shadowRoot.querySelectorAll("video")).length &&
-    (videos = [...videos, ...shadowRoot]);
+    (shadowRoot &&= shadowRoot.querySelector("video")) &&
+    (videos = [...videos, shadowRoot]);
     let i = videos.length;
     while (i) {
       let v = videos[--i];
