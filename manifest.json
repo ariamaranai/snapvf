@@ -8,7 +8,7 @@
     "128": "128.png"
   },
   "commands": {
-    "0": {
+    "": {
       "suggested_key": {
         "default": "Ctrl+Shift+V"
       },
