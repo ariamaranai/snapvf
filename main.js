@@ -1,7 +1,5 @@
-{
-  let d = document;
-  let fullscreenElement = d.fullscreenElement;
-  let video = fullscreenElement;
+(d => {
+  let video = d.fullscreenElement;
   if (video?.localName !== "video") {
     let wndW = innerWidth;
     let wndH = innerHeight;
@@ -23,19 +21,23 @@
       }
     }
   }
-  video && video.readyState && (
+  return video && video.readyState && (
+    video.pause(),
     createImageBitmap(video)
-    .then(r => chrome.runtime.sendMessage([video.currentTime, r]))
+    .then(r => [video.currentTime, r])
     .catch(() => {
-      let style = video.style;
-      let controls = video.controls;
-      let position = style.position;
-      let zIndex = style.zIndex;
+      let port = chrome.runtime.connect();
+      let controls = video.getAttribute("controls");
+      let style = video.getAttribute("style");
+      port.onDisconnect.addListener(() => (
+        controls === "" ? video.removeAttribute("controls") : (video.controls = controls),
+        style ? video.setAttribute("style", style) : video.removeAttribute("style")
+      ));
       video.controls = 0;
-      style.position = "relative";
-      style.zIndex = 214783647;
+      video.style.position = "relative";
+      video.style.zIndex = 214783647;
       let rect = video.getBoundingClientRect();
-      chrome.runtime.sendMessage([
+      return [
         video.currentTime,
         video.videoWidth,
         video.videoHeight,
@@ -43,13 +45,9 @@
         rect.y += d.scrollTop,
         rect.width,
         rect.height,
-        devicePixelRatio
-      ], () => (
-        video.controls = controls,
-        style.position = position,
-        style.zIndex = zIndex
-      ));
-    }),
-    video.pause()
+        devicePixelRatio,
+        self === self.top
+      ];
+    })
   );
-}
+})();
