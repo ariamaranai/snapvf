@@ -30,7 +30,7 @@
       let controls = video.getAttribute("controls");
       let style = video.getAttribute("style");
       port.onDisconnect.addListener(() => (
-        controls === "" ? video.removeAttribute("controls") : (video.controls = controls),
+        controls === null ? video.removeAttribute("controls") : (video.controls = controls),
         style ? video.setAttribute("style", style) : video.removeAttribute("style")
       ));
       video.controls = 0;
