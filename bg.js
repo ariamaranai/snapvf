@@ -1,5 +1,9 @@
-onunhandledrejection = e => e.preventDefault();
 {
+  onunhandledrejection = e => (
+    e?.preventDefault(),
+    resolver &&= (resolver(), 0),
+    _debugger.onEvent.removeListener(debuggerOnEvent)
+  );
   let { action, commands, contextMenus, debugger: _debugger, downloads, runtime, scripting } = chrome;
   let debuggerOnEvent;
   let resolver;
@@ -65,10 +69,7 @@ onunhandledrejection = e => e.preventDefault();
   action.onClicked.addListener(f);
   contextMenus.onClicked.addListener(f);
   commands.onCommand.addListener(f);
-  _debugger.onDetach.addListener(() => (
-    resolver &&= (resolver(), 0),
-    _debugger.onEvent.removeListener(debuggerOnEvent)
-  ));
+  _debugger.onDetach.addListener(onunhandledrejection);
   runtime.onMessage.addListener(onMessage);
   runtime.onInstalled.addListener(() =>
     contextMenus.create({
