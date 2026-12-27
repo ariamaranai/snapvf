@@ -1,4 +1,5 @@
-(d => {
+{
+  let d = document;
   let video = d.fullscreenElement;
   if (video?.localName !== "video") {
     let wndW = innerWidth;
@@ -21,23 +22,12 @@
       }
     }
   }
-  return video && video.readyState && (
-    video.pause(),
+  video && video.readyState && (
     createImageBitmap(video)
-    .then(r => [video.currentTime, r])
+    .then(r => chrome.runtime.sendMessage([video.currentTime, r]))
     .catch(() => {
-      let port = chrome.runtime.connect();
-      let controls = video.getAttribute("controls");
-      let style = video.getAttribute("style");
-      port.onDisconnect.addListener(() => (
-        controls === null ? video.removeAttribute("controls") : (video.controls = controls),
-        style ? video.setAttribute("style", style) : video.removeAttribute("style")
-      ));
-      video.controls = 0;
-      video.style.position = "relative";
-      video.style.zIndex = 214783647;
       let rect = video.getBoundingClientRect();
-      return [
+      chrome.runtime.sendMessage([
         video.currentTime,
         video.videoWidth,
         video.videoHeight,
@@ -46,8 +36,18 @@
         rect.width,
         rect.height,
         devicePixelRatio,
-        self === self.top
-      ];
-    })
+        self === top
+      ], () => (
+        controls === null ? video.removeAttribute("controls") : (video.controls = controls),
+        styleAttr === null ? video.removeAttribute("style") : video.setAttribute("style", styleAttr)
+      ));
+      let controls = video.getAttribute("controls");
+      let styleAttr = video.getAttribute("style");
+      let style = video.style;
+      style.position = "relative";
+      style.zIndex = 214783647;
+      return video.controls = 0;
+    }),
+    video.pause()
   );
-})(document);
+}
